@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" font-family="Segoe UI,Inter,system-ui,sans-serif">
+  <defs>
+    <linearGradient id="hdrGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="60%" stop-color="#111c33"/>
+      <stop offset="100%" stop-color="#172540"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="520" rx="14" fill="#090e1a" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="0" y="0" width="1200" height="82" rx="14" fill="url(#hdrGrad)"/>
+  <rect x="0" y="68" width="1200" height="14" fill="url(#hdrGrad)"/>
+  <line x1="0" y1="82" x2="1200" y2="82" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.2"/>
+  <rect x="24" y="16" width="110" height="22" rx="6" fill="#083344" stroke="#22d3ee" stroke-width="1"/>
+  <text x="79" y="31" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="800" letter-spacing="0.06em">TENSOR-XRAY</text>
+  <text x="148" y="33" fill="#f8fafc" font-size="16" font-weight="800">Qwen/Qwen2.5-1.5B-Instruct -&gt; qwen2.5-1.5b-instruct-q4_k_m....</text>
+  <text x="24" y="62" fill="#94a3b8" font-size="10.8" font-family="Consolas,monospace">Cross-Format Safetensors-&gt;GGUF | Aligned: 338 tensors | Median Cos: 0.99615 | BPW: 5.0031 | Elapsed: 11.71s | SHA 6...</text>
+  <rect x="844" y="20" width="332" height="36" rx="8" fill="#0e7490" stroke="#cffafe" stroke-opacity="0.3"/>
+  <text x="1010" y="42" text-anchor="middle" fill="#cffafe" font-size="10.8" font-weight="800">PURE_QUANTIZATION_MATCH_VERIFIED</text>
+  <rect x="24" y="100" width="636" height="378" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="42" y="128" fill="#e2e8f0" font-size="13.5" font-weight="700">A. Sampled Tensor Relative L2 Weight Shift</text>
+  <text x="236" y="165" text-anchor="end" fill="#cbd5e1" font-size="10.5" font-family="Consolas,monospace">L0.attn.o_proj</text>
+  <rect x="248" y="153" width="275" height="16" rx="4" fill="#1e293b"/>
+  <rect x="248" y="153" width="250.0" height="16" rx="4" fill="url(#barGrad)"/>
+  <text x="532" y="165" fill="#67e8f9" font-size="10.5" font-weight="700" font-family="Consolas,monospace">8.95%</text>
+  <text x="236" y="203" text-anchor="end" fill="#cbd5e1" font-size="10.5" font-family="Consolas,monospace">L7.attn.o_proj</text>
+  <rect x="248" y="191" width="275" height="16" rx="4" fill="#1e293b"/>
+  <rect x="248" y="191" width="232.8" height="16" rx="4" fill="url(#barGrad)"/>
+  <text x="532" y="203" fill="#67e8f9" font-size="10.5" font-weight="700" font-family="Consolas,monospace">8.34%</text>
+  <text x="236" y="241" text-anchor="end" fill="#cbd5e1" font-size="10.5" font-family="Consolas,monospace">L14.attn.o_proj</text>
+  <rect x="248" y="229" width="275" height="16" rx="4" fill="#1e293b"/>
+  <rect x="248" y="229" width="250.0" height="16" rx="4" fill="url(#barGrad)"/>
+  <text x="532" y="241" fill="#67e8f9" font-size="10.5" font-weight="700" font-family="Consolas,monospace">8.95%</text>
+  <text x="236" y="279" text-anchor="end" fill="#cbd5e1" font-size="10.5" font-family="Consolas,monospace">L21.attn.o_proj</text>
+  <rect x="248" y="267" width="275" height="16" rx="4" fill="#1e293b"/>
+  <rect x="248" y="267" width="242.8" height="16" rx="4" fill="url(#barGrad)"/>
+  <text x="532" y="279" fill="#67e8f9" font-size="10.5" font-weight="700" font-family="Consolas,monospace">8.70%</text>
+  <rect x="678" y="100" width="498" height="378" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="696" y="128" fill="#e2e8f0" font-size="13.5" font-weight="700">B. Spectral SVD &amp; Forensic Telemetry</text>
+  <rect x="696" y="144" width="462" height="82" rx="8" fill="#172554" fill-opacity="0.45" stroke="#38bdf8" stroke-opacity="0.35"/>
+  <text x="710" y="166" fill="#7dd3fc" font-size="12" font-weight="800">Automatic Verdict: PURE_QUANTIZATION_MATCH_VERIFIED</text>
+  <text x="710" y="188" fill="#e2e8f0" font-size="10.5">Aligned 338 tensors (BF16 Safetensors vs 5.0031 BPW GGUF).</text>
+  <text x="710" y="208" fill="#94a3b8" font-size="10.5">Median cosine 0.99615 | Max top-1 delta 0.67% (isotropic quant noise).</text>
+  <text x="696" y="252" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="Consolas,monospace">SIGNAL BREAKDOWN</text>
+  <rect x="696" y="264" width="462" height="22" rx="4" fill="#1e293b" fill-opacity="0.55"/>
+  <text x="704" y="279" fill="#e2e8f0" font-size="10" font-family="Consolas,monospace">L0.attn.o_proj      | PR 670.9 | k95= 895 | top1=  0.4%</text>
+  <rect x="696" y="294" width="462" height="22" rx="4" fill="#1e293b" fill-opacity="0.55"/>
+  <text x="704" y="309" fill="#e2e8f0" font-size="10" font-family="Consolas,monospace">L7.attn.o_proj      | PR 664.6 | k95= 890 | top1=  0.7%</text>
+  <rect x="696" y="324" width="462" height="22" rx="4" fill="#1e293b" fill-opacity="0.55"/>
+  <text x="704" y="339" fill="#e2e8f0" font-size="10" font-family="Consolas,monospace">L14.attn.o_proj     | PR 575.3 | k95= 854 | top1=  0.7%</text>
+  <rect x="696" y="354" width="462" height="22" rx="4" fill="#1e293b" fill-opacity="0.55"/>
+  <text x="704" y="369" fill="#e2e8f0" font-size="10" font-family="Consolas,monospace">L21.attn.o_proj     | PR 666.8 | k95= 887 | top1=  0.5%</text>
+  <text x="24" y="502" fill="#64748b" font-size="10.5" font-family="Consolas,monospace">tensor-xray v1.0.0 | Pure NumPy | Zero Full-Checkpoint Download | 0 MB GPU VRAM</text>
+  <text x="1176" y="502" text-anchor="end" fill="#64748b" font-size="10.5" font-family="Consolas,monospace">Verified Seal: 61cb88a58b6aff7c</text>
+</svg>

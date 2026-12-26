@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" font-family="Segoe UI,Inter,system-ui,sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050914"/>
+      <stop offset="55%" stop-color="#0b1326"/>
+      <stop offset="100%" stop-color="#111d38"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <linearGradient id="barCyan" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="100%" stop-color="#67e8f9"/>
+    </linearGradient>
+    <linearGradient id="barViolet" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#a5b4fc"/>
+    </linearGradient>
+    <linearGradient id="scanBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#22d3ee" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer card -->
+  <rect width="1200" height="320" rx="18" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Subtle tensor matrix grid background -->
+  <g stroke="#1e293b" stroke-opacity="0.45" stroke-width="1">
+    <line x1="0" y1="64" x2="1200" y2="64"/>
+    <line x1="0" y1="128" x2="1200" y2="128"/>
+    <line x1="0" y1="192" x2="1200" y2="192"/>
+    <line x1="0" y1="256" x2="1200" y2="256"/>
+    <line x1="740" y1="0" x2="740" y2="320"/>
+    <line x1="820" y1="0" x2="820" y2="320"/>
+    <line x1="900" y1="0" x2="900" y2="320"/>
+    <line x1="980" y1="0" x2="980" y2="320"/>
+    <line x1="1060" y1="0" x2="1060" y2="320"/>
+    <line x1="1140" y1="0" x2="1140" y2="320"/>
+  </g>
+
+  <!-- Glowing top accent strip -->
+  <rect x="0" y="0" width="1200" height="4" rx="2" fill="url(#accentGrad)"/>
+
+  <!-- Left Title Block -->
+  <rect x="44" y="38" width="198" height="26" rx="13" fill="#083344" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="143" y="55" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="800" letter-spacing="0.09em">ZERO-DOWNLOAD FORENSICS</text>
+
+  <text x="44" y="128" fill="#f8fafc" font-size="56" font-weight="900" letter-spacing="-0.02em">tensor<tspan fill="url(#accentGrad)">-xray</tspan></text>
+
+  <text x="46" y="166" fill="#cbd5e1" font-size="17.5" font-weight="500">Zero-GPU spectral forensics, blind surgery recovery, and</text>
+  <text x="46" y="191" fill="#cbd5e1" font-size="17.5" font-weight="500">quantization leak attribution for LLMs and AI agents.</text>
+
+  <!-- Feature Pills -->
+  <g font-size="11.5" font-weight="700" font-family="Consolas,monospace">
+    <rect x="46" y="218" width="118" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="105" y="236" text-anchor="middle" fill="#67e8f9">Pure NumPy</text>
+
+    <rect x="176" y="218" width="142" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="247" y="236" text-anchor="middle" fill="#a5b4fc">0 MB GPU VRAM</text>
+
+    <rect x="330" y="218" width="176" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="418" y="236" text-anchor="middle" fill="#6ee7b7">16+ GGUF + ST + PEFT</text>
+
+    <rect x="518" y="218" width="152" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="594" y="236" text-anchor="middle" fill="#fcd34d">SHA-256 Receipts</text>
+  </g>
+
+  <text x="46" y="284" fill="#64748b" font-size="12" font-family="Consolas,monospace">$ tensor-xray diff base target --auto-anchors --deep-decode --brief</text>
+
+  <!-- Right Spectral X-Ray Visualizer Panel -->
+  <rect x="752" y="34" width="406" height="252" rx="14" fill="#0b1220" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="752" y="128" width="406" height="42" fill="url(#scanBeam)"/>
+  <line x1="752" y1="149" x2="1158" y2="149" stroke="#22d3ee" stroke-width="1.2" stroke-opacity="0.75"/>
+
+  <text x="774" y="60" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="Consolas,monospace" letter-spacing="0.06em">SPECTRAL DELTA-W PROFILE (HTTP RANGE)</text>
+  <circle cx="1132" cy="56" r="5" fill="#10b981"/>
+  <text x="1118" y="60" text-anchor="end" fill="#6ee7b7" font-size="10" font-family="Consolas,monospace">LIVE</text>
+
+  <!-- Singular value bars -->
+  <rect x="778" y="88" width="24" height="148" rx="4" fill="url(#barCyan)"/>
+  <rect x="812" y="168" width="24" height="68" rx="4" fill="url(#barViolet)"/>
+  <rect x="846" y="194" width="24" height="42" rx="4" fill="url(#barViolet)"/>
+  <rect x="880" y="208" width="24" height="28" rx="4" fill="url(#barViolet)"/>
+  <rect x="914" y="216" width="24" height="20" rx="4" fill="#334155"/>
+  <rect x="948" y="220" width="24" height="16" rx="4" fill="#334155"/>
+  <rect x="982" y="223" width="24" height="13" rx="4" fill="#334155"/>
+  <rect x="1016" y="225" width="24" height="11" rx="4" fill="#1e293b"/>
+  <rect x="1050" y="226" width="24" height="10" rx="4" fill="#1e293b"/>
+  <rect x="1084" y="227" width="24" height="9" rx="4" fill="#1e293b"/>
+
+  <!-- Telemetry callout inside right panel -->
+  <rect x="900" y="82" width="238" height="96" rx="8" fill="#0f172a" fill-opacity="0.92" stroke="#38bdf8" stroke-opacity="0.35"/>
+  <text x="914" y="103" fill="#67e8f9" font-size="11" font-weight="800" font-family="Consolas,monospace">PROVENANCE ENGINE</text>
+  <text x="914" y="122" fill="#e2e8f0" font-size="10.5" font-family="Consolas,monospace">top1_energy : 94.2%</text>
+  <text x="914" y="140" fill="#e2e8f0" font-size="10.5" font-family="Consolas,monospace">alpha_hat   : 1.000 (R2=0.999)</text>
+  <text x="914" y="158" fill="#fda4af" font-size="10.5" font-family="Consolas,monospace">q_noise_leak: 78.4% FP8</text>
+
+  <line x1="774" y1="238" x2="1136" y2="238" stroke="#334155" stroke-width="1"/>
+  <text x="774" y="256" fill="#94a3b8" font-size="10" font-family="Consolas,monospace">sigma_1   sigma_2   sigma_3 ... sigma_k</text>
+  <text x="1136" y="256" text-anchor="end" fill="#67e8f9" font-size="10" font-family="Consolas,monospace">PR = 1.12</text>
+</svg>

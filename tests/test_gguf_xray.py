@@ -228,3 +228,47 @@ def test_cli_gguf_spec_detection() -> None:
         assert not is_gguf_spec("Qwen/Qwen2.5-1.5B-Instruct")
         (tmp_path / "m.gguf").write_bytes(b"GGUF")
         assert is_gguf_spec(str(tmp_path))
+
+
+def test_bbp_spike_detector_catches_subtle_rank1_and_rank2_under_q4k_noise() -> None:
+    from tensor_xray.safetensors_xray import compute_bbp_spike_metrics, compute_tensor_delta_xray
+
+    rng = np.random.default_rng(2026)
+    d = 512
+    w_base = rng.normal(0.0, 0.02, size=(d, d)).astype(np.float32)
+    frob_w = float(np.linalg.norm(w_base))
+    noise = rng.normal(0.0, 1.0, size=(d, d)).astype(np.float32)
+    noise *= 0.088 * frob_w / float(np.linalg.norm(noise))
+
+    # 1. Pure 8.8% Q4_K-scale isotropic noise -> NO BBP spike
+    r_pure = compute_tensor_delta_xray(w_base, w_base + noise, compute_svd=True)
+    b_pure = compute_bbp_spike_metrics(r_pure["svd_delta_w"])
+    assert not b_pure["spike_detected"]
+    assert b_pure["s1_over_s2"] < 1.3
+    assert b_pure["s1_over_bulk"] < 1.4
+
+    # 2. Subtle 2.0% rel-L2 rank-1 edit hidden under 8.8% Q4_K noise (top1 ~ 5% < 20%!) -> CAUGHT by BBP!
+    u = rng.normal(size=(d,)).astype(np.float64)
+    u /= np.linalg.norm(u)
+    proj = np.outer(u, u @ w_base.astype(np.float64))
+    alpha = (0.020 * frob_w) / float(np.linalg.norm(proj))
+    w_r1 = (w_base.astype(np.float64) - alpha * proj).astype(np.float32) + noise
+    r_r1 = compute_tensor_delta_xray(w_base, w_r1, compute_svd=True)
+    b_r1 = compute_bbp_spike_metrics(r_r1["svd_delta_w"])
+    assert r_r1["svd_delta_w"]["top1_energy_frac"] < 0.15  # Old 20% rule would have missed this!
+    assert b_r1["spike_detected"]
+    assert b_r1["s1_over_s2"] > 2.2
+    assert b_r1["s1_over_bulk"] > 2.5
+
+    # 3. Subtle 3.0% rel-L2 rank-2 edit (equal modes -> s1/s2 ~ 1.0, top1 ~ 6% < 20%!) -> STILL CAUGHT by s1/bulk!
+    q2, _ = np.linalg.qr(rng.normal(size=(d, 2)))
+    v2, _ = np.linalg.qr(rng.normal(size=(d, 2)))
+    r2_edit = q2 @ v2.T
+    r2_edit *= (0.030 * frob_w) / float(np.linalg.norm(r2_edit))
+    w_r2 = (w_base.astype(np.float64) + r2_edit).astype(np.float32) + noise
+    r_r2 = compute_tensor_delta_xray(w_base, w_r2, compute_svd=True)
+    b_r2 = compute_bbp_spike_metrics(r_r2["svd_delta_w"])
+    assert r_r2["svd_delta_w"]["top1_energy_frac"] < 0.15
+    assert b_r2["spike_detected"]
+    assert b_r2["s1_over_bulk"] > 2.5
+

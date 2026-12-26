@@ -23,7 +23,7 @@ def _badge_color(verdict: str) -> tuple[str, str]:
     v = str(verdict).upper()
     if "IDENTICAL" in v:
         return ("#065f46", "#d1fae5")
-    if "SURGICAL" in v or "LOW_RANK" in v or "ABLITERAT" in v:
+    if "SURGICAL" in v or "LOW_RANK" in v or "SUBTLE" in v or "ABLITERAT" in v:
         return ("#9f1239", "#ffe4e6")
     if "LORA" in v or "ADAPTER" in v or "PEFT" in v:
         return ("#5b21b6", "#ede9fe")
@@ -325,7 +325,7 @@ def generate_forensic_card_svg(doc: dict[str, Any]) -> str:
         )
 
     svg.extend([
-        '  <text x="24" y="502" fill="#64748b" font-size="10.5" font-family="Consolas,monospace">tensor-xray v1.0.0 | Pure NumPy | Zero Full-Checkpoint Download | 0 MB GPU VRAM</text>',
+        '  <text x="24" y="502" fill="#64748b" font-size="10.5" font-family="Consolas,monospace">tensor-xray v1.0.1 | Pure NumPy | Zero Full-Checkpoint Download | 0 MB GPU VRAM</text>',
         f'  <text x="1176" y="502" text-anchor="end" fill="#64748b" font-size="10.5" font-family="Consolas,monospace">Verified Seal: {sha}</text>',
         '</svg>',
     ])
@@ -403,7 +403,7 @@ def generate_forensic_html_report(doc: dict[str, Any], svg_markup: str | None = 
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">tensor-xray v1.0.0 &middot; {schema}</div>
+    <div class="eyebrow">tensor-xray v1.0.1 &middot; {schema}</div>
     <h1>Weight Forensic Audit: <code>{heading}</code></h1>
     <div class="fig">{svg}</div>
     <h2>Cryptographic Receipt Seal</h2>

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tensor-xray"
-version = "1.0.0"
+version = "1.0.1"
 description = "Zero-download, zero-GPU weight forensics for LLMs and AI agents: Safetensors, GGUF (16+ quants), PEFT/LoRA QR-SVD, cross-format diffing, blind surgery decomposition, quantization leak attribution, and Static Logit-Lens decoding."
 readme = "README.md"
 license = "MIT"

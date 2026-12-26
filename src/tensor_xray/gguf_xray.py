@@ -44,6 +44,7 @@ from typing import Any
 import numpy as np
 
 from tensor_xray.safetensors_xray import (
+    compute_bbp_spike_metrics,
     compute_tensor_delta_xray,
     decode_bf16_bytes,
     decompose_surgery_operator,
@@ -1164,18 +1165,25 @@ def diff_safetensors_vs_gguf(
             op_d = decompose_surgery_operator(wb, wt, n_dirs=12)
             r["surgery_operator"] = {k: v for k, v in op_d.items() if k != "u_top"}
             r["merge_fingerprint"] = fingerprint_merge_and_sparsity(wb, wt)
+        r["bbp_spike"] = compute_bbp_spike_metrics(r.get("svd_delta_w"))
         results.append(r)
 
     evaluated = [r for r in results if not r.get("skipped")]
     med_cos = float(np.median([r["cosine"] for r in evaluated])) if evaluated else 0.0
     med_rel = float(np.median([r["rel_l2_delta"] for r in evaluated])) if evaluated else 0.0
     max_r1 = max((float((r.get("svd_delta_w") or {}).get("top1_energy_frac", 0.0)) for r in evaluated), default=0.0)
-    if med_cos >= 0.995 and max_r1 < 0.20:
+    max_s1_s2 = max((float((r.get("bbp_spike") or {}).get("s1_over_s2", 0.0)) for r in evaluated), default=0.0)
+    max_s1_bulk = max((float((r.get("bbp_spike") or {}).get("s1_over_bulk", 0.0)) for r in evaluated), default=0.0)
+    any_bbp_spike = any(bool((r.get("bbp_spike") or {}).get("spike_detected", False)) for r in evaluated)
+
+    if max_r1 >= 0.35:
+        verdict = "QUANTIZED_MODEL_CONTAINS_SURGICAL_WEIGHT_EDIT"
+    elif any_bbp_spike:
+        verdict = "QUANTIZED_MODEL_CONTAINS_SUBTLE_LOW_RANK_EDIT"
+    elif med_cos >= 0.995 and max_r1 < 0.20:
         verdict = "PURE_QUANTIZATION_MATCH_VERIFIED"
     elif med_cos >= 0.95 and max_r1 < 0.25:
         verdict = "HEAVY_QUANTIZATION_NOISE_NO_SURGERY"
-    elif max_r1 >= 0.35:
-        verdict = "QUANTIZED_MODEL_CONTAINS_SURGICAL_WEIGHT_EDIT"
     else:
         verdict = "QUANTIZED_MODEL_DIVERGES_FROM_UPSTREAM_BASE"
 
@@ -1190,6 +1198,8 @@ def diff_safetensors_vs_gguf(
         "median_cosine": round(med_cos, 6),
         "median_rel_frob_delta": round(med_rel, 6),
         "max_delta_top1_energy": round(max_r1, 5),
+        "max_bbp_s1_over_s2": round(max_s1_s2, 3),
+        "max_bbp_s1_over_bulk": round(max_s1_bulk, 3),
         "tensors": results,
     }
 

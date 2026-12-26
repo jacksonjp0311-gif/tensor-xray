@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 from tensor_xray.codecs import (
     decode_bf16_bytes,
@@ -41,6 +41,7 @@ from tensor_xray.safetensors_xray import (
     audit_moe_router_rows,
     auto_select_anchor_tensors,
     classify_delta_provenance,
+    compute_bbp_spike_metrics,
     compute_tensor_delta_xray,
     decompose_surgery_operator,
     fingerprint_merge_and_sparsity,
@@ -63,6 +64,7 @@ __all__ = [
     "auto_select_anchor_tensors",
     "canonical_sha256",
     "classify_delta_provenance",
+    "compute_bbp_spike_metrics",
     "compute_tensor_delta_xray",
     "decode_bf16_bytes",
     "decode_fp8_e4m3_ue8m0",

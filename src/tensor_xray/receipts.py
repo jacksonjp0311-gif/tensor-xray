@@ -197,9 +197,12 @@ def format_brief(doc: dict[str, Any]) -> str:
             f"non_weight_changed: {(doc.get('non_weight_diff') or {}).get('n_changed', 0)}"
         )
     if doc.get("aligned_tensor_count") is not None:
+        bbp_part = ""
+        if doc.get("max_bbp_s1_over_bulk") is not None:
+            bbp_part = f" | max_bbp_s1/bulk: {doc.get('max_bbp_s1_over_bulk')}"
         lines.append(
             f"aligned_tensors: {doc.get('aligned_tensor_count')} | median_cos: {doc.get('median_cosine')} | "
-            f"median_rel_l2: {round(float(doc.get('median_rel_frob_delta', 0.0))*100, 2)}% | elapsed_s: {doc.get('elapsed_seconds', 0)}"
+            f"median_rel_l2: {round(float(doc.get('median_rel_frob_delta', 0.0))*100, 2)}%{bbp_part} | elapsed_s: {doc.get('elapsed_seconds', 0)}"
         )
     elif doc.get("elapsed_seconds") is not None:
         cd = doc.get("catalog_diff") or {}

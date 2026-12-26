@@ -7,7 +7,7 @@ import time
 import urllib.parse
 import urllib.request
 
-USER_AGENT = "tensor-xray/1.0.0"
+USER_AGENT = "tensor-xray/1.0.1"
 
 _HF_ALLOWED_HOSTS = frozenset({
     "huggingface.co",

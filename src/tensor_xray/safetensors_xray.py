@@ -319,6 +319,40 @@ def svd_spectrum_summary(mat: np.ndarray, n_top: int = 8) -> dict[str, Any]:
     }
 
 
+def compute_bbp_spike_metrics(
+    svd_delta: dict[str, Any] | None,
+    *,
+    s1_s2_thresh: float = 2.2,
+    s1_bulk_thresh: float = 2.5,
+    min_top1_energy: float = 0.01,
+) -> dict[str, Any]:
+    """
+    Baik-Ben Arous-Peche (BBP) spiked-matrix outlier detector for separating subtle
+    rank-1..4 weight edits from isotropic low-bit quantization noise (e.g. Q4_K / MXFP4).
+
+    Pure quantization noise produces a flat Marchenko-Pastur singular tail (s1/s2 ~ 1.0-1.15,
+    s1/median(s5..s8) ~ 1.1-1.45 on real Q4_K layers). A rank-1 edit gains sqrt(d) SNR and
+    pops above the bulk edge even when its relative L2 norm is 5-10x smaller than the Q4 noise floor.
+    """
+    if not isinstance(svd_delta, dict):
+        return {"s1_over_s2": 0.0, "s1_over_bulk": 0.0, "spike_detected": False}
+    svals = [float(x) for x in (svd_delta.get("top_svals") or []) if float(x) > 0.0]
+    top1 = float(svd_delta.get("top1_energy_frac", 0.0))
+    if len(svals) < 2:
+        return {"s1_over_s2": 0.0, "s1_over_bulk": 0.0, "spike_detected": False}
+    s1_s2 = svals[0] / max(svals[1], 1e-12)
+    bulk_slice = svals[4:8] if len(svals) >= 5 else svals[1:]
+    bulk_edge = float(np.median(bulk_slice))
+    s1_bulk = svals[0] / max(bulk_edge, 1e-12)
+    detected = (top1 >= min_top1_energy) and (s1_s2 >= s1_s2_thresh or s1_bulk >= s1_bulk_thresh)
+    return {
+        "s1_over_s2": round(s1_s2, 3),
+        "s1_over_bulk": round(s1_bulk, 3),
+        "bulk_edge_sval": round(bulk_edge, 5),
+        "spike_detected": bool(detected),
+    }
+
+
 def compute_tensor_delta_xray(
     w_base: np.ndarray,
     w_target: np.ndarray,

@@ -69,6 +69,13 @@ def decode_fp8_ue8m0_block(codes: np.ndarray, scales: np.ndarray, block_size: in
     return vals * sc_exp
 
 
+def _fp8_scale_key_candidates(tensor_name: str) -> tuple[str, ...]:
+    """Both FP8 scale-key conventions found in real checkpoints, most common first:
+    '<stem>.scale' (stem = name without a trailing '.weight') and '<name>_scale_inv'."""
+    stem = tensor_name[:-7] if tensor_name.endswith(".weight") else tensor_name
+    return (stem + ".scale", tensor_name + "_scale_inv")
+
+
 _E2M1_LUT = np.array(
     [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, -0.0, -0.5, -1.0, -1.5, -2.0, -3.0, -4.0, -6.0],
     dtype=np.float32,
@@ -262,8 +269,8 @@ def decode_safetensors_tensor(
         arr = decode_bf16_bytes(raw, shape)
     elif dtype == "F8_E4M3":
         codes = np.frombuffer(raw, dtype=np.uint8).reshape(shape)
-        scale_name = tensor_name[:-7] + ".scale" if tensor_name.endswith(".weight") else tensor_name + "_scale_inv"
-        if scale_name in hdr:
+        scale_name = next((c for c in _fp8_scale_key_candidates(tensor_name) if c in hdr), None)
+        if scale_name is not None:
             s_meta = hdr[scale_name]
             s_raw = stream_tensor_raw(repo, rev, shard, data_start, s_meta)
             s_dtype = str(s_meta["dtype"])
@@ -294,7 +301,7 @@ def svd_spectrum_summary(mat: np.ndarray, n_top: int = 8) -> dict[str, Any]:
     x = np.asarray(mat, dtype=np.float32)
     if x.ndim == 1:
         f = float(np.linalg.norm(x.astype(np.float64)))
-        return {"frob_norm": round(f, 6), "min_dim": 1, "top1_energy_frac": 1.0 if f > 0 else 0.0, "participation_ratio": 1.0 if f > 0 else 0.0, "pr_over_dim": 1.0 if f > 0 else 0.0, "k50": 1, "k90": 1, "k95": 1, "top_svals": [round(f, 5)]}
+        return {"frob_norm": round(f, 6), "min_dim": 1, "top1_energy_frac": 1.0 if f > 0 else 0.0, "participation_ratio": 1.0 if f > 0 else 0.0, "pr_over_dim": 1.0 if f > 0 else 0.0, "k50": 1, "k90": 1, "k95": 1, "top_svals": [f]}
     m, n = x.shape
     min_dim = min(m, n)
     G = (x @ x.T).astype(np.float64) if m <= n else (x.T @ x).astype(np.float64)
@@ -315,7 +322,7 @@ def svd_spectrum_summary(mat: np.ndarray, n_top: int = 8) -> dict[str, Any]:
         "k50": int(np.searchsorted(csum, 0.50) + 1),
         "k90": int(np.searchsorted(csum, 0.90) + 1),
         "k95": int(np.searchsorted(csum, 0.95) + 1),
-        "top_svals": [round(float(math.sqrt(v)), 5) for v in evals[:n_top]],
+        "top_svals": [float(math.sqrt(v)) for v in evals[:n_top]],
     }
 
 
@@ -905,7 +912,7 @@ def svd_subspace_summary(mat: np.ndarray, n_top: int = 12, return_left_k: int = 
         "k90": int(np.searchsorted(csum, 0.90) + 1),
         "k95": int(np.searchsorted(csum, 0.95) + 1),
         "k99": int(np.searchsorted(csum, 0.99) + 1),
-        "top_svals": [round(float(math.sqrt(v)), 5) for v in evals[:n_top]],
+        "top_svals": [float(math.sqrt(v)) for v in evals[:n_top]],
     }
     return summary, U_top
 
@@ -1315,8 +1322,8 @@ def _decode_local_safetensors_tensor(
     elif dtype == "F32":
         arr = np.frombuffer(raw, dtype="<f4").reshape(shape).copy()
     elif dtype == "F8_E4M3":
-        scale_key = f"{tensor_name}_scale_inv"
-        if scale_key in header:
+        scale_key = next((c for c in _fp8_scale_key_candidates(tensor_name) if c in header), None)
+        if scale_key is not None:
             s_meta = header[scale_key]
             s_off0, s_off1 = s_meta["data_offsets"]
             with open(file_path, "rb") as f:
@@ -1325,7 +1332,7 @@ def _decode_local_safetensors_tensor(
             scales = np.frombuffer(s_raw, dtype=np.uint8).reshape(tuple(int(x) for x in s_meta["shape"]))
             arr = decode_fp8_ue8m0_block(np.frombuffer(raw, dtype=np.uint8).reshape(shape), scales)
         else:
-            arr = E4M3FN_LUT[np.frombuffer(raw, dtype=np.uint8).reshape(shape)]
+            arr = _E4M3FN_LUT[np.frombuffer(raw, dtype=np.uint8).reshape(shape)]
     else:
         raise ValueError(f"Unsupported local Safetensors dtype: {dtype}")
     return arr, {"dtype": dtype, "shape": list(shape), "nbytes": len(raw)}
